@@ -16,6 +16,10 @@ development. It can be omitted when Toit is only used on the host:
 brew install toitlang/toit/toit --HEAD --without-esptool
 ```
 
+The tap checks daily for new Toit releases. When a release contains the full
+`with-submodules` source archive, automation updates the formula, tests it on
+Intel macOS, Apple Silicon, and Linux, and merges the update if all checks pass.
+
 Once Toit 2.0.0 is available, this formula will use its immutable source archive and become
 installable without `--HEAD`. The stable formula will then be proposed for `homebrew/core`.
 

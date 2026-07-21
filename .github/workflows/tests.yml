@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test-bot:
@@ -44,12 +45,18 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
-      - name: Install Toit from HEAD
-        if: github.event_name == 'pull_request'
+      - name: Install Toit
+        if: github.event_name != 'push'
         env:
           HOMEBREW_FAIL_LOG_LINES: 1000
-        run: brew install --verbose --HEAD --build-from-source --without-esptool toitlang/toit/toit
+        run: |
+          if brew info --json=v2 toitlang/toit/toit | jq -e '.[0].versions.stable != null' >/dev/null
+          then
+            brew install --verbose --build-from-source --without-esptool toitlang/toit/toit
+          else
+            brew install --verbose --HEAD --build-from-source --without-esptool toitlang/toit/toit
+          fi
 
       - name: Test Toit
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
         run: brew test toitlang/toit/toit
