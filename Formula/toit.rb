@@ -13,9 +13,10 @@ class Toit < Formula
   depends_on "cmake" => :build
   depends_on "ninja" => :build
   depends_on "esptool" => :recommended
+  uses_from_macos "zlib"
 
   def install
-    system "cmake", "-S", ".", "-B", "build", "-G", "Ninja", *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", "-G", "Ninja", "-DBUILD_TESTING=OFF", *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end
