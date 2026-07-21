@@ -9,6 +9,7 @@ on:
 jobs:
   test-bot:
     strategy:
+      fail-fast: false
       matrix:
         os: [macos-15-intel, macos-26]
         include:
@@ -45,7 +46,9 @@ jobs:
 
       - name: Install Toit from HEAD
         if: github.event_name == 'pull_request'
-        run: brew install --HEAD --build-from-source --without-esptool toitlang/toit/toit
+        env:
+          HOMEBREW_FAIL_LOG_LINES: 1000
+        run: brew install --verbose --HEAD --build-from-source --without-esptool toitlang/toit/toit
 
       - name: Test Toit
         if: github.event_name == 'pull_request'
