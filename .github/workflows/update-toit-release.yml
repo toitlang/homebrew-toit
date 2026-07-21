@@ -81,9 +81,11 @@ jobs:
           sha256="$(sha256sum "$archive" | cut -d ' ' -f 1)"
           ruby .github/scripts/update-toit-release.rb "$tag" "$release_id" "$asset_url" "$sha256"
 
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          {
+            echo "branch=$branch"
+            echo "changed=true"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Check the formula
         if: steps.release.outputs.changed == 'true'
