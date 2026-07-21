@@ -8,6 +8,18 @@ class Toit < Formula
   license all_of: ["LGPL-2.1-only", "MIT"]
   head "https://github.com/toitlang/toit.git", branch: "master"
 
+  livecheck do
+    url :head
+    regex(/^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/i)
+    strategy :github_releases do |json, regex|
+      json.filter_map do |release|
+        next if release["draft"]
+
+        release["tag_name"]&.[](regex, 1)
+      end
+    end
+  end
+
   option "without-esptool", "Install without the ESP32 flashing tool"
 
   depends_on "cmake" => :build
