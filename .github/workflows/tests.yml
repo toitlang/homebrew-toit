@@ -45,12 +45,24 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
+      - name: Test the release updater
+        env:
+          TAG: v0.0.0
+        run: |
+          cp Formula/toit.rb .github/toit-release.json "$RUNNER_TEMP"
+          brew ruby .github/scripts/update-toit-release.rb "$TAG" 1 \
+            "https://github.com/toitlang/toit/releases/download/$TAG/toit-$TAG-with-submodules.tar.gz" \
+            "$(printf '0%.0s' {1..64})"
+          brew style Formula/toit.rb
+          cp "$RUNNER_TEMP/toit.rb" Formula/
+          cp "$RUNNER_TEMP/toit-release.json" .github/
+
       - name: Install Toit
         if: github.event_name != 'push'
         env:
           HOMEBREW_FAIL_LOG_LINES: 1000
         run: |
-          if brew info --json=v2 toitlang/toit/toit | jq -e '.[0].versions.stable != null' >/dev/null
+          if brew info --json=v2 toitlang/toit/toit | jq -e '.formulae[0].versions.stable != null' >/dev/null
           then
             brew install --verbose --build-from-source --without-esptool toitlang/toit/toit
           else

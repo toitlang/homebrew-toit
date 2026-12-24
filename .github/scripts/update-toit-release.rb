@@ -25,10 +25,11 @@ release_pattern = %r{^  url "https://github\.com/toitlang/toit/releases/download
 
 if formula.match?(release_pattern)
   formula.sub!(release_pattern, stable)
-elsif formula.match?(%r{^  head "https://github\.com/toitlang/toit\.git", branch: "master"$})
-  formula.sub!(/^  head /, "#{stable}  head ")
+elsif formula.match?(/^  license /)
+  # `brew style` wants `url` and `sha256` between `homepage` and `license`.
+  formula.sub!(/^  license /) { "#{stable}  license " }
 else
-  abort "could not find the Toit release or HEAD declaration"
+  abort "could not find the Toit release or license declaration"
 end
 
 File.write(formula_path, formula)

@@ -32,8 +32,10 @@ jobs:
         run: |
           set -euo pipefail
 
+          # The repository also has releases that aren't Toit versions, like
+          # "ec618-base-v5".
           release_json="$(gh api 'repos/toitlang/toit/releases?per_page=100' \
-            --jq '[.[] | select(.draft == false)][0]')"
+            --jq '[.[] | select(.draft == false and (.tag_name | test("^v[0-9]")))][0]')"
           release_id="$(jq -r '.id' <<<"$release_json")"
           tag="$(jq -r '.tag_name' <<<"$release_json")"
           seen_id="$(jq -r '.release_id' .github/toit-release.json)"
