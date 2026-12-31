@@ -46,13 +46,15 @@ jobs:
       - run: brew test-bot --only-tap-syntax
 
       - name: Test the release updater
+        shell: bash
         env:
           TAG: v0.0.0
         run: |
+          cd "$(brew --repository toitlang/toit)"
           cp Formula/toit.rb .github/toit-release.json "$RUNNER_TEMP"
           brew ruby .github/scripts/update-toit-release.rb "$TAG" 1 \
             "https://github.com/toitlang/toit/releases/download/$TAG/toit-$TAG-with-submodules.tar.gz" \
-            "$(printf '0%.0s' {1..64})"
+            "$(printf '%064d' 0)"
           brew style Formula/toit.rb
           cp "$RUNNER_TEMP/toit.rb" Formula/
           cp "$RUNNER_TEMP/toit-release.json" .github/
